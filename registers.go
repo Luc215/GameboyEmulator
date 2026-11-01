@@ -1,4 +1,4 @@
-package registers
+package main
 
 type Registers struct {
 	a uint8
@@ -11,10 +11,10 @@ type Registers struct {
 	l uint8
 }
 type FlagRegisters struct {
-	zero        bool // bit 7
-	subtraction bool // bit 6
-	halfCarry   bool // bit 5
-	carry       bool // bit 4
+	Zero        bool // bit 7
+	Subtraction bool // bit 6
+	HalfCarry   bool // bit 5
+	Carry       bool // bit 4
 }
 
 func (r *Registers) getBC() uint16 {
@@ -46,28 +46,28 @@ func (r *Registers) setHL(value uint16) {
 	r.l = uint8((value & 0xFF) >> 8)
 }
 
-func (flag *FlagRegisters) setFlagVal() uint8 {
+func (flag *FlagRegisters) convertuint8() uint8 {
 	var zero int
 	var subtraction int
 	var halfCarry int
 	var carry int
 
-	if flag.zero {
+	if flag.Zero {
 		zero = 1
 	} else {
 		zero = 0
 	}
-	if flag.subtraction {
+	if flag.Subtraction {
 		subtraction = 1
 	} else {
 		subtraction = 0
 	}
-	if flag.halfCarry {
+	if flag.HalfCarry {
 		halfCarry = 1
 	} else {
 		halfCarry = 0
 	}
-	if flag.carry {
+	if flag.Carry {
 		carry = 1
 	} else {
 		carry = 0
@@ -75,6 +75,15 @@ func (flag *FlagRegisters) setFlagVal() uint8 {
 	return uint8(zero<<7 | subtraction<<6 | halfCarry<<5 | carry<<4)
 
 }
+func (flag *FlagRegisters) convertFlagRegister(byte uint8) {
+	zero1 := ((byte >> 7) & 0b1) != 0
+	subtract1 := ((byte >> 6) & 0b1) != 0
+	halfCarry1 := ((byte >> 5) & 0b1) != 0
+	carry1 := ((byte >> 4) & 0b1) != 0
 
-func main() {
+	flag.Zero = zero1
+	flag.Subtraction = subtract1
+	flag.HalfCarry = halfCarry1
+	flag.Carry = carry1
+
 }
