@@ -19,8 +19,8 @@ const (
 type Instruction int
 
 const (
-	ADD Instruction = iota
-	ADDHL
+	ADD   Instruction = iota // done
+	ADDHL                    // done
 	ADC
 	SUB
 	SBC
@@ -63,7 +63,7 @@ func (cpu *CPU) execute(instruct Instruction, value ArithmeticTarget, reg Regist
 		switch value {
 		case C:
 			value := reg.c
-			newValue := cpu.add(value, reg)
+			newValue := cpu.add(value, &reg)
 			reg.a = newValue
 
 		}
@@ -79,11 +79,30 @@ func add8(a, b uint8) (uint8, bool) {
 	return a + b, ov
 }
 
-func (cpu *CPU) add(value uint8, reg Registers) uint8 {
+func (cpu *CPU) add(value uint8, reg *Registers) uint8 {
 	newValue, overflow := add8(value, reg.a)
 	reg.f.Zero = newValue == 0
 	reg.f.Subtraction = false
 	reg.f.Carry = overflow
-	reg.f.HalfCarry = (reg.a&0xF)+(value&0xF) > 0xF // recheck this line TODO and write 10 implementations tonight
+	reg.f.HalfCarry = (reg.a&0xF)+(value&0xF) > 0xF
+	return newValue
+}
+
+func (cpu *CPU) addHL(value uint8, reg *Registers) {
+	newValue := uint16(value) + reg.getHL()
+	reg.f.Subtraction = false
+	reg.f.Carry = uint16(value) > math.MaxUint16-reg.getHL()
+	reg.f.HalfCarry = (reg.getHL()&0xF)+(uint16(value)&0xF) > 0xF
+	reg.setHL(uint16(newValue))
+}
+func (cpu *CPU) adc(value uint8, reg *Registers) uint8 {
+	newValue, overflow := add8(value, reg.a)
+	reg.f.Zero = newValue == 0
+	reg.f.Subtraction = false
+	reg.f.Carry = overflow
+	reg.f.HalfCarry = (reg.a&0xF)+(value&0xF) > 0xF
+	if overflow {
+		return newValue + 1
+	}
 	return newValue
 }
